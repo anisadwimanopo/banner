@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banner Studio 3:1 — BRIN Study Visit 2026 | FST UIN Jakarta</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Montserrat & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Container untuk menjaga rasio 3:1 secara ketat */
+    .banner-wrapper {
+      width: 100%;
+      aspect-ratio: 3 / 1;
+      position: relative;
+      border-radius: 1rem;
+      overflow: hidden;
+      box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.25);
+      background: #ffb800;
+    }
+
+    #bannerCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Toast notification animation */
+    @keyframes slideUpFade {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 16px);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+
+    .toast-visible {
+      animation: slideUpFade 0.25s ease-out forwards;
+    }
+
+    /* Aturan cetak (Print / Simpan PDF) - Hanya mencetak banner 3:1 penuh */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 8mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-container {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .banner-wrapper {
+        width: 100% !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header Navigasi -->
+  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-white font-extrabold shadow-sm">
+          3:1
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">
+            Banner Studio — BRIN Study Visit 2026
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Fakultas Sains &amp; Teknologi UIN Jakarta • Resolusi Ekspor 3000 × 1000 px
+          </p>
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Cepat di Header -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="btnReset"
+          type="button"
+          class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+        >
+          Reset Default
+        </button>
+        <button
+          id="btnPrint"
+          type="button"
+          class="px-3.5 py-2 rounded-xl text-sm font-semibold text-amber-900 bg-amber-100 hover:bg-amber-200 transition cursor-pointer"
+        >
+          Cetak / Simpan PDF
+        </button>
+        <button
+          id="btnDownload"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-red-800 to-amber-700 hover:from-red-900 hover:to-amber-800 shadow-md transition cursor-pointer flex items-center gap-2"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+          </svg>
+          Download PNG (3000×1000 px)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 print-container">
+
+    <!-- Area Pratinjau Banner 3:1 -->
+    <section aria-label="Pratinjau Banner">
+      <div class="no-print flex items-center justify-between mb-2.5">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+          Pratinjau Langsung (Rasio 3:1 — 300 × 100 cm)
+        </span>
+        <span class="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+          Siap Cetak Resolusi Tinggi
+        </span>
+      </div>
+
+      <div class="banner-wrapper">
+        <!-- Kanvas asli berukuran 3000x1000 px untuk hasil tajam -->
+        <canvas id="bannerCanvas" width="3000" height="1000"></canvas>
+      </div>
+    </section>
+
+    <!-- Panel Kontrol Interaktif -->
+    <section class="no-print grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Kolom Kiri: Editor Teks -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-900">Edit Teks Banner</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Perubahan langsung tampil di pratinjau atas secara otomatis.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="inputFakultas" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Nama Fakultas
+            </label>
+            <input
+              id="inputFakultas"
+              type="text"
+              value="FAKULTAS SAINS & TEKNOLOGI"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+            />
+          </div>
+
+          <div>
+            <label for="inputUniversitas" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Nama Universitas
+            </label>
+            <input
+              id="inputUniversitas"
+              type="text"
+              value="UIN JAKARTA"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+            />
+          </div>
+
+          <div>
+            <label for="inputJudul1" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Judul Baris 1
+            </label>
+            <input
+              id="inputJudul1"
+              type="text"
+              value="BRIN Study"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+            />
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2">
+              <label for="inputJudul2" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Judul Baris 2
+              </label>
+              <input
+                id="inputJudul2"
+                type="text"
+                value="Visit"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+              />
+            </div>
+            <div>
+              <label for="inputTahun" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Tahun
+              </label>
+              <input
+                id="inputTahun"
+                type="text"
+                value="2026"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-center focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+              />
+            </div>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="inputTanggal" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Tanggal Acara
+            </label>
+            <input
+              id="inputTanggal"
+              type="text"
+              value="14 DESEMBER 2026"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+            />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="inputLokasi" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Lokasi Acara
+            </label>
+            <input
+              id="inputLokasi"
+              type="text"
+              value="Laboratorium HPC, KST Ir. H. Soekarno BRIN, Cibinong, Bogor"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+            />
+            <p class="text-[11px] text-slate-400 mt-1">
+              Teks lokasi otomatis dibagi menjadi 2 baris seimbang agar tetap rapi dan terbaca jelas.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Upload Gambar & Pengaturan Visual -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-900">Logo &amp; Foto Gedung</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Unggah logo resmi UIN Jakarta atau foto gedung BRIN milikmu.</p>
+        </div>
+
+        <!-- Upload Logo UIN -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">Logo UIN Jakarta (PNG Transparan)</span>
+            <button
+              id="btnClearLogo"
+              type="button"
+              class="hidden text-xs font-semibold text-red-600 hover:text-red-700 cursor-pointer"
+            >
+              Hapus
+            </button>
+          </div>
+          <div class="flex items-center gap-3">
+            <div id="logoThumb" class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 text-[10px] text-slate-400 font-semibold">
+              Default
+            </div>
+            <label class="flex-1 cursor-pointer">
+              <span class="inline-block w-full text-center px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+                Pilih File Logo...
+              </span>
+              <input id="fileLogo" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Upload Foto Gedung BRIN -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">Foto Gedung BRIN (Sisi Kanan)</span>
+            <button
+              id="btnClearBuilding"
+              type="button"
+              class="hidden text-xs font-semibold text-red-600 hover:text-red-700 cursor-pointer"
+            >
+              Hapus
+            </button>
+          </div>
+          <div class="flex items-center gap-3">
+            <div id="buildingThumb" class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 text-[10px] text-slate-400 font-semibold">
+              Ilustrasi
+            </div>
+            <label class="flex-1 cursor-pointer">
+              <span class="inline-block w-full text-center px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+                Pilih Foto Gedung...
+              </span>
+              <input id="fileBuilding" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Slider Opasitas Gedung -->
+          <div class="pt-2">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <label for="sliderOpacity" class="font-semibold text-slate-700">
+                Opasitas / Transparansi Gedung
+              </label>
+              <span id="opacityValue" class="font-bold text-amber-700">92%</span>
+            </div>
+            <input
+              id="sliderOpacity"
+              type="range"
+              min="15"
+              max="100"
+              value="92"
+              class="w-full accent-amber-600 cursor-pointer"
+            />
+          </div>
+        </div>
+
+        <!-- Info Ekspor -->
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900 leading-relaxed">
+          <strong>Tips Cetak Spanduk 3×1 m:</strong> Klik <strong>Download PNG (3000×1000 px)</strong> untuk mendapatkan file gambar resolusi tinggi yang siap langsung dikirim ke percetakan.
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Toast Notification (Pengganti alert) -->
+  <div
+    id="toast"
+    class="no-print fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-sm font-semibold px-5 py-3 rounded-2xl shadow-xl"
+  >
+    Pesan notifikasi
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. STATE APLIKASI & REFERENSI DOM
+      // ==========================================
+      const DEFAULTS = {
+        fakultas: 'FAKULTAS SAINS & TEKNOLOGI',
+        universitas: 'UIN JAKARTA',
+        judul1: 'BRIN Study',
+        judul2: 'Visit',
+        tahun: '2026',
+        tanggal: '14 DESEMBER 2026',
+        lokasi: 'Laboratorium HPC, KST Ir. H. Soekarno BRIN, Cibinong, Bogor',
+        buildingOpacity: 0.92
+      };
+
+      const state = {
+        ...DEFAULTS,
+        logoImg: null,
+        buildingImg: null
+      };
+
+      const canvas = document.getElementById('bannerCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = 3000;
+      const H = 1000;
+
+      // Input elements
+      const inputFakultas = document.getElementById('inputFakultas');
+      const inputUniversitas = document.getElementById('inputUniversitas');
+      const inputJudul1 = document.getElementById('inputJudul1');
+      const inputJudul2 = document.getElementById('inputJudul2');
+      const inputTahun = document.getElementById('inputTahun');
+      const inputTanggal = document.getElementById('inputTanggal');
+      const inputLokasi = document.getElementById('inputLokasi');
+      const sliderOpacity = document.getElementById('sliderOpacity');
+      const opacityValue = document.getElementById('opacityValue');
+
+      // File inputs & thumbnails
+      const fileLogo = document.getElementById('fileLogo');
+      const fileBuilding = document.getElementById('fileBuilding');
+      const logoThumb = document.getElementById('logoThumb');
+      const buildingThumb = document.getElementById('buildingThumb');
+      const btnClearLogo = document.getElementById('btnClearLogo');
+      const btnClearBuilding = document.getElementById('btnClearBuilding');
+
+      // Action buttons
+      const btnDownload = document.getElementById('btnDownload');
+      const btnPrint = document.getElementById('btnPrint');
+      const btnReset = document.getElementById('btnReset');
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      // ==========================================
+      // 2. UTILITAS BANTUAN
+      // ==========================================
+      function showToast(message) {
+        clearTimeout(toastTimer);
+        toastEl.textContent = message;
+        toastEl.classList.remove('hidden');
+        toastEl.classList.add('toast-visible');
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('hidden');
+          toastEl.classList.remove('toast-visible');
+        }, 2800);
+      }
+
+      function drawRoundedRect(c, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + radius, y);
+        c.arcTo(x + w, y, x + w, y + h, radius);
+        c.arcTo(x + w, y + h, x, y + h, radius);
+        c.arcTo(x, y + h, x, y, radius);
+        c.arcTo(x, y, x + w, y, radius);
+        c.closePath();
+      }
+
+      // Membagi teks lokasi menjadi 2 baris yang seimbang jika terlalu panjang
+      function splitBalancedLines(text, maxCharsPerLine = 34) {
+        const clean = (text || '').trim();
+        if (clean.length <= maxCharsPerLine) return [clean];
+        const words = clean.split(/\s+/);
+        const mid = Math.ceil(clean.length / 2);
+        let line1 = '';
+        let line2 = '';
+        for (let i = 0; i < words.length; i++) {
+          const candidate = line1 ? line1 + ' ' + words[i] : words[i];
+          if (candidate.length <= mid + 6 || !line1) {
+            line1 = candidate;
+          } else {
+            line2 = words.slice(i).join(' ');
+            break;
+          }
+        }
+        return line2 ? [line1, line2] : [line1];
+      }
+
+      // ==========================================
+      // 3. FUNGSI GAMBAR ELEMEN BANNER (3000x1000)
+      // ==========================================
+
+      // A. Latar belakang kuning keemasan + gelombang cahaya
+      function drawBackground() {
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#FFE600');
+        grad.addColorStop(0.45, '#FFC400');
+        grad.addColorStop(0.8, '#FF9800');
+        grad.addColorStop(1, '#F57C00');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Radial glow di tengah atas
+        const rad = ctx.createRadialGradient(W * 0.42, H * 0.25, 60, W * 0.45, H * 0.4, 1500);
+        rad.addColorStop(0, 'rgba(255, 255, 210, 0.55)');
+        rad.addColorStop(0.5, 'rgba(255, 230, 0, 0.15)');
+        rad.addColorStop(1, 'rgba(245, 124, 0, 0)');
+        ctx.fillStyle = rad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Gelombang cahaya lembut (luminous light waves)
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath();
+          ctx.moveTo(-100, 680 + i * 35);
+          ctx.bezierCurveTo(600, 820 - i * 40, 1250, 260 + i * 30, 1950, 320 + i * 25);
+          ctx.bezierCurveTo(2400, 360, 2750, 150, 3100, 80 + i * 40);
+          ctx.strokeStyle = `rgba(255, 255, 235, ${0.22 - i * 0.05})`;
+          ctx.lineWidth = 28 - i * 6;
+          ctx.stroke();
+        }
+
+        // Swirl cahaya di kanan atas
+        ctx.beginPath();
+        ctx.moveTo(2250, -60);
+        ctx.bezierCurveTo(2400, 320, 2750, 460, 3100, 380);
+        ctx.strokeStyle = 'rgba(255, 255, 240, 0.28)';
+        ctx.lineWidth = 36;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // B. Watermark Jam Romawi transparan di tengah-kanan atas
+      function drawClockWatermark() {
+        const cx = 1830;
+        const cy = 460;
+        const r = 640;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.globalAlpha = 0.12;
+
+        // Lingkaran jam
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#5C3A00';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, r - 28, 0, Math.PI * 2);
+        ctx.strokeStyle = '#3D2200';
+        ctx.lineWidth = 10;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, r - 175, 0, Math.PI * 2);
+        ctx.strokeStyle = '#3D2200';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        // Angka Romawi
+        const romans = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+        ctx.fillStyle = '#2E1600';
+        ctx.font = '700 105px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        romans.forEach((num, idx) => {
+          const angle = (idx * Math.PI) / 6 - Math.PI / 2;
+          ctx.save();
+          ctx.rotate(angle + Math.PI / 2);
+          ctx.fillText(num, 0, -(r - 102));
+          ctx.restore();
+        });
+
+        // Jarum jam klasik
+        ctx.strokeStyle = '#2E1600';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 18;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -340);
+        ctx.stroke();
+
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(240, 120);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, 28, 0, Math.PI * 2);
+        ctx.fillStyle = '#2E1600';
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // C. Pilar klasik lembut di tepi kiri
+      function drawLeftPillar() {
+        ctx.save();
+        ctx.globalAlpha = 0.24;
+
+        // Batang pilar
+        const pGrad = ctx.createLinearGradient(0, 0, 240, 0);
+        pGrad.addColorStop(0, '#5A4A3A');
+        pGrad.addColorStop(0.5, '#D8CFC4');
+        pGrad.addColorStop(1, 'rgba(90, 74, 58, 0)');
+        ctx.fillStyle = pGrad;
+        ctx.fillRect(0, 0, 240, H);
+
+        // Garis alur pilar
+        for (let x = 25; x < 180; x += 32) {
+          ctx.fillStyle = 'rgba(60, 45, 30, 0.28)';
+          ctx.fillRect(x, 120, 10, H - 120);
+        }
+
+        // Kepala pilar (capital)
+        ctx.fillStyle = '#8C7A68';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(310, 0);
+        ctx.lineTo(230, 130);
+        ctx.lineTo(0, 130);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // D. Jam saku vintage di pojok kiri bawah
+      function drawPocketWatch() {
+        const cx = 135;
+        const cy = 890;
+        const r = 215;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Rantai & cincin atas jam
+        ctx.strokeStyle = '#6B4C2A';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.arc(0, -r - 48, 42, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#8C6239';
+        ctx.fillRect(-20, -r - 22, 40, 30);
+
+        // Bingkai luar jam (emas tua)
+        const rimGrad = ctx.createLinearGradient(-r, -r, r, r);
+        rimGrad.addColorStop(0, '#C9A25B');
+        rimGrad.addColorStop(0.5, '#593D1E');
+        rimGrad.addColorStop(1, '#E0C080');
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fillStyle = rimGrad;
+        ctx.fill();
+
+        // Dial putih gading
+        ctx.beginPath();
+        ctx.arc(0, 0, r - 20, 0, Math.PI * 2);
+        ctx.fillStyle = '#F7F1E3';
+        ctx.fill();
+
+        // Lingkaran dalam tipis
+        ctx.beginPath();
+        ctx.arc(0, 0, r - 34, 0, Math.PI * 2);
+        ctx.strokeStyle = '#3B2818';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Angka Romawi jam saku
+        const romans = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+        ctx.fillStyle = '#2B1B10';
+        ctx.font = '700 34px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        romans.forEach((num, idx) => {
+          const angle = (idx * Math.PI) / 6 - Math.PI / 2;
+          ctx.save();
+          ctx.rotate(angle + Math.PI / 2);
+          ctx.fillText(num, 0, -(r - 58));
+          ctx.restore();
+        });
+
+        // Jarum jam saku
+        ctx.strokeStyle = '#1E120A';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-45, -90);
+        ctx.stroke();
+
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(85, -35);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, 0, Math.PI * 2);
+        ctx.fillStyle = '#3B2818';
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // E. Gedung BRIN (Ilustrasi Arsitektur SVG-style atau Foto Upload dengan Fade Mask)
+      function drawBuilding() {
+        ctx.save();
+        ctx.globalAlpha = state.buildingOpacity;
+
+        if (state.buildingImg) {
+          // Gunakan offscreen canvas untuk menerapkan fade mask lembut di sisi kiri foto
+          const bW = 1150;
+          const bH = 1000;
+          const off = document.createElement('canvas');
+          off.width = bW;
+          off.height = bH;
+          const octx = off.getContext('2d');
+
+          // Cover-fit foto ke area kanan
+          const img = state.buildingImg;
+          const scale = Math.max(bW / img.width, bH / img.height);
+          const dw = img.width * scale;
+          const dh = img.height * scale;
+          const dx = (bW - dw) / 2;
+          const dy = (bH - dh) / 2;
+          octx.drawImage(img, dx, dy, dw, dh);
+
+          // Masker gradasi horizontal di sisi kiri agar menyatu mulus dengan latar kuning
+          octx.globalCompositeOperation = 'destination-in';
+          const maskGrad = octx.createLinearGradient(0, 0, bW * 0.48, 0);
+          maskGrad.addColorStop(0, 'rgba(0,0,0,0)');
+          maskGrad.addColorStop(0.55, 'rgba(0,0,0,0.65)');
+          maskGrad.addColorStop(1, 'rgba(0,0,0,1)');
+          octx.fillStyle = maskGrad;
+          octx.fillRect(0, 0, bW, bH);
+
+          ctx.drawImage(off, W - bW, 0);
+        } else {
+          // Ilustrasi Arsitektur Gedung BRIN modern (perspektif sudut kanan)
+          drawDefaultBrinBuilding();
+        }
+
+        ctx.restore();
+      }
+
+      function drawDefaultBrinBuilding() {
+        ctx.save();
+
+        // Sisi kiri gedung (fasad utama menghadap kiri-depan)
+        ctx.beginPath();
+        ctx.moveTo(2120, 460);
+        ctx.lineTo(2560, 360);
+        ctx.lineTo(2560, 1000);
+        ctx.lineTo(1940, 1000);
+        ctx.closePath();
+        const frontGrad = ctx.createLinearGradient(1940, 400, 2560, 900);
+        frontGrad.addColorStop(0, '#E9E6DC');
+        frontGrad.addColorStop(1, '#CFCBC0');
+        ctx.fillStyle = frontGrad;
+        ctx.fill();
+
+        // Sisi kanan gedung (perspektif ke kanan)
+        ctx.beginPath();
+        ctx.moveTo(2560, 360);
+        ctx.lineTo(3000, 500);
+        ctx.lineTo(3000, 1000);
+        ctx.lineTo(2560, 1000);
+        ctx.closePath();
+        const sideGrad = ctx.createLinearGradient(2560, 360, 3000, 950);
+        sideGrad.addColorStop(0, '#D8D4C8');
+        sideGrad.addColorStop(1, '#B8B3A6');
+        ctx.fillStyle = sideGrad;
+        ctx.fill();
+
+        // Garis panel arsitektur & jendela kaca fasad depan
+        for (let row = 0; row < 4; row++) {
+          const yTop = 620 + row * 95;
+          const yRight = 560 + row * 95;
+          ctx.beginPath();
+          ctx.moveTo(2050 - row * 22, yTop);
+          ctx.lineTo(2540, yRight);
+          ctx.lineTo(2540, yRight + 55);
+          ctx.lineTo(2035 - row * 22, yTop + 55);
+          ctx.closePath();
+          const glassGrad = ctx.createLinearGradient(2050, yTop, 2540, yRight + 55);
+          glassGrad.addColorStop(0, '#5E7A74');
+          glassGrad.addColorStop(0.5, '#8CB0A6');
+          glassGrad.addColorStop(1, '#4C6660');
+          ctx.fillStyle = glassGrad;
+          ctx.fill();
+        }
+
+        // Jendela kaca sisi kanan
+        ctx.beginPath();
+        ctx.moveTo(2820, 515);
+        ctx.lineTo(2985, 565);
+        ctx.lineTo(2985, 980);
+        ctx.lineTo(2820, 960);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(72, 102, 95, 0.72)';
+        ctx.fill();
+
+        // Garis tepi atap
+        ctx.strokeStyle = '#9E9A8E';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(2120, 460);
+        ctx.lineTo(2560, 360);
+        ctx.lineTo(3000, 500);
+        ctx.stroke();
+
+        // Emblem BRIN merah + teks BRIN di fasad atas
+        ctx.save();
+        ctx.translate(2305, 505);
+        ctx.rotate(-0.21);
+
+        // Lingkaran merah emblem BRIN
+        ctx.beginPath();
+        ctx.arc(0, 0, 46, 0, Math.PI * 2);
+        ctx.fillStyle = '#E0444F';
+        ctx.fill();
+
+        // Aksen putih di dalam emblem
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(-14, -10, 10, 0, Math.PI * 2);
+        ctx.arc(16, 4, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Teks BRIN
+        ctx.fillStyle = '#4A4A4A';
+        ctx.font = '800 54px Montserrat, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('BRIN', 64, -8);
+
+        ctx.font = '700 13px Plus Jakarta Sans, sans-serif';
+        ctx.fillText('BADAN RISET DAN INOVASI NASIONAL', 66, 26);
+        ctx.restore();
+
+        // Efek kilau cahaya (lens flare) di sudut kiri atas gedung
+        const flare = ctx.createRadialGradient(2180, 455, 5, 2180, 455, 130);
+        flare.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+        flare.addColorStop(0.3, 'rgba(255, 248, 200, 0.5)');
+        flare.addColorStop(1, 'rgba(255, 230, 0, 0)');
+        ctx.fillStyle = flare;
+        ctx.beginPath();
+        ctx.arc(2180, 455, 130, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // F. Logo UIN Jakarta (Placeholder Vector atau Gambar Upload)
+      function drawLogo() {
+        const cx = W / 2;
+        const cy = 118;
+        const size = 128;
+
+        ctx.save();
+        if (state.logoImg) {
+          const img = state.logoImg;
+          const ratio = Math.min(size / img.width, size / img.height);
+          const dw = img.width * ratio;
+          const dh = img.height * ratio;
+          ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+        } else {
+          // Placeholder emblem UIN Jakarta yang bersih dan profesional
+          ctx.translate(cx, cy);
+
+          // Bintang segi delapan hijau-emas
+          ctx.fillStyle = '#147A3E';
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 4;
+          for (let i = 0; i < 2; i++) {
+            ctx.save();
+            ctx.rotate((i * Math.PI) / 4);
+            ctx.fillRect(-44, -44, 88, 88);
+            ctx.strokeRect(-44, -44, 88, 88);
+            ctx.restore();
+          }
+
+          // Lingkaran tengah biru-putih
+          ctx.beginPath();
+          ctx.arc(0, 0, 36, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#0F4C81';
+          ctx.stroke();
+
+          // Tulisan UIN
+          ctx.fillStyle = '#0F4C81';
+          ctx.font = '900 30px Montserrat, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('UIN', 0, 2);
+        }
+        ctx.restore();
+      }
+
+      // G. Teks Fakultas & Universitas (Tengah Atas)
+      function drawHeaderText() {
+        const cx = W / 2;
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+
+        // Baris 1: Nama Fakultas
+        ctx.font = '900 64px Montserrat, sans-serif';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 14;
+        ctx.strokeText(state.fakultas, cx, 245);
+        ctx.fillStyle = '#4A0A0A';
+        ctx.fillText(state.fakultas, cx, 245);
+
+        // Baris 2: Nama Universitas
+        ctx.font = '800 48px Montserrat, sans-serif';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 11;
+        ctx.strokeText(state.universitas, cx, 312);
+        ctx.fillStyle = '#4A0A0A';
+        ctx.fillText(state.universitas, cx, 312);
+
+        ctx.restore();
+      }
+
+      // H. Judul Utama "BRIN Study Visit 2026" (Tengah)
+      function drawMainTitle() {
+        const cx = W / 2;
+
+        ctx.save();
+        ctx.lineJoin = 'round';
+        ctx.textBaseline = 'middle';
+
+        // ---- BARIS 1: "BRIN Study" ----
+        const line1Text = state.judul1 || 'BRIN Study';
+        ctx.font = '900 185px Montserrat, sans-serif';
+        ctx.textAlign = 'center';
+
+        // Bayangan 3D gelap
+        ctx.fillStyle = '#380505';
+        ctx.strokeStyle = '#380505';
+        ctx.lineWidth = 28;
+        ctx.strokeText(line1Text, cx + 10, 492 + 12);
+        ctx.fillText(line1Text, cx + 10, 492 + 12);
+
+        // Outline cokelat/marun tebal
+        ctx.strokeStyle = '#4A0E0E';
+        ctx.lineWidth = 26;
+        ctx.strokeText(line1Text, cx, 492);
+
+        // Isi kuning krem
+        ctx.fillStyle = '#FFF5A8';
+        ctx.fillText(line1Text, cx, 492);
+
+        // ---- BARIS 2: "Visit" + Pill Badge "2026" ----
+        const line2Text = state.judul2 || 'Visit';
+        const yearText = state.tahun || '2026';
+
+        ctx.font = '900 185px Montserrat, sans-serif';
+        const visitWidth = ctx.measureText(line2Text).width;
+
+        const badgeW = 540;
+        const badgeH = 148;
+        const gap = 36;
+        const totalRowW = visitWidth + gap + badgeW;
+        const startX = cx - totalRowW / 2;
+        const rowY = 678;
+
+        // Gambar "Visit"
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#380505';
+        ctx.strokeStyle = '#380505';
+        ctx.lineWidth = 28;
+        ctx.strokeText(line2Text, startX + 10, rowY + 12);
+        ctx.fillText(line2Text, startX + 10, rowY + 12);
+
+        ctx.strokeStyle = '#4A0E0E';
+        ctx.lineWidth = 26;
+        ctx.strokeText(line2Text, startX, rowY);
+
+        ctx.fillStyle = '#FFF5A8';
+        ctx.fillText(line2Text, startX, rowY);
+
+        // Gambar Pill Badge "2026"
+        const bx = startX + visitWidth + gap;
+        const by = rowY - badgeH / 2 - 4;
+
+        // Bayangan 3D badge
+        drawRoundedRect(ctx, bx + 8, by + 10, badgeW, badgeH, badgeH / 2);
+        ctx.fillStyle = '#380505';
+        ctx.fill();
+
+        // Badan badge kuning cerah
+        drawRoundedRect(ctx, bx, by, badgeW, badgeH, badgeH / 2);
+        ctx.fillStyle = '#FFD93D';
+        ctx.fill();
+        ctx.lineWidth = 14;
+        ctx.strokeStyle = '#4A0E0E';
+        ctx.stroke();
+
+        // Aksen belah ketupat (diamond) kiri & kanan
+        function drawDiamond(dx, dy, s) {
+          ctx.beginPath();
+          ctx.moveTo(dx, dy - s);
+          ctx.lineTo(dx + s, dy);
+          ctx.lineTo(dx, dy + s);
+          ctx.lineTo(dx - s, dy);
+          ctx.closePath();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+        }
+        drawDiamond(bx + 62, by + badgeH / 2, 18);
+        drawDiamond(bx + badgeW - 62, by + badgeH / 2, 18);
+
+        // Teks Tahun
+        ctx.font = '900 118px Montserrat, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#4A0E0E';
+        ctx.fillText(yearText, bx + badgeW / 2, by + badgeH / 2 + 5);
+
+        ctx.restore();
+      }
+
+      // I. Kotak Info Bawah (Tanggal & Lokasi)
+      function drawInfoBar() {
+        const cx = W / 2;
+        const barH = 136;
+        const barY = 815;
+
+        ctx.save();
+
+        // Hitung ukuran teks tanggal dan lokasi
+        ctx.font = '800 44px Plus Jakarta Sans, sans-serif';
+        const dateStr = (state.tanggal || '').trim();
+        const dateW = ctx.measureText(dateStr).width;
+
+        const locLines = splitBalancedLines(state.lokasi, 34);
+        ctx.font = '700 34px Plus Jakarta Sans, sans-serif';
+        const locW = Math.max(...locLines.map((l) => ctx.measureText(l).width));
+
+        const padX = 56;
+        const calIconW = 62;
+        const pinIconW = 48;
+        const dotSpace = 68;
+        const contentW = calIconW + 20 + dateW + dotSpace + pinIconW + 20 + locW;
+        const barW = Math.min(Math.max(contentW + padX * 2, 1300), 2450);
+        const barX = cx - barW / 2;
+
+        // Bayangan lembut
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 8;
+
+        // Kotak marun gelap ber-border kuning cerah
+        drawRoundedRect(ctx, barX, barY, barW, barH, 34);
+        ctx.fillStyle = '#4D0606';
+        ctx.fill();
+
+        ctx.shadowColor = 'transparent';
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#FFE600';
+        ctx.stroke();
+
+        // Posisi konten di dalam kotak (rata tengah)
+        let curX = cx - contentW / 2;
+        const midY = barY + barH / 2;
+
+        // 1. Ikon Kalender
+        const calX = curX;
+        const calY = midY - 30;
+        drawRoundedRect(ctx, calX, calY, 56, 58, 10);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+
+        // Header merah kalender
+        drawRoundedRect(ctx, calX, calY, 56, 18, 8);
+        ctx.fillStyle = '#E53935';
+        ctx.fill();
+
+        // Titik kotak tanggal kalender
+        ctx.fillStyle = '#CBD5E1';
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 4; c++) {
+            ctx.fillRect(calX + 8 + c * 11, calY + 25 + r * 12, 7, 7);
+          }
+        }
+        curX += calIconW + 20;
+
+        // 2. Teks Tanggal
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 44px Plus Jakarta Sans, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(dateStr, curX, midY + 2);
+        curX += dateW + dotSpace / 2;
+
+        // 3. Titik Pemisah
+        ctx.beginPath();
+        ctx.arc(curX, midY, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFE600';
+        ctx.fill();
+        curX += dotSpace / 2;
+
+        // 4. Ikon Pin Lokasi
+        const pinCx = curX + 22;
+        const pinCy = midY - 8;
+        ctx.beginPath();
+        ctx.arc(pinCx, pinCy, 22, Math.PI, 0, false);
+        ctx.bezierCurveTo(pinCx + 22, pinCy + 16, pinCx, pinCy + 34, pinCx, pinCy + 42);
+        ctx.bezierCurveTo(pinCx, pinCy + 34, pinCx - 22, pinCy + 16, pinCx - 22, pinCy);
+        ctx.closePath();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(pinCx, pinCy, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#4D0606';
+        ctx.fill();
+        curX += pinIconW + 20;
+
+        // 5. Teks Lokasi (1 atau 2 baris seimbang)
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 34px Plus Jakarta Sans, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+
+        if (locLines.length === 1) {
+          ctx.fillText(locLines[0], curX, midY + 1);
+        } else {
+          ctx.fillText(locLines[0], curX, midY - 21);
+          ctx.fillText(locLines[1], curX, midY + 23);
+        }
+
+        ctx.restore();
+      }
+
+      // ==========================================
+      // 4. FUNGSI RENDER UTAMA
+      // ==========================================
+      function renderBanner() {
+        try {
+          ctx.clearRect(0, 0, W, H);
+          drawBackground();
+          drawClockWatermark();
+          drawLeftPillar();
+          drawBuilding();
+          drawPocketWatch();
+          drawLogo();
+          drawHeaderText();
+          drawMainTitle();
+          drawInfoBar();
+        } catch (err) {
+          console.error('Gagal merender banner:', err);
+        }
+      }
+
+      // ==========================================
+      // 5. EVENT LISTENERS (LIVE EDIT & UPLOAD)
+      // ==========================================
+      function bindTextInput(el, key) {
+        el.addEventListener('input', () => {
+          state[key] = el.value;
+          renderBanner();
+        });
+      }
+
+      bindTextInput(inputFakultas, 'fakultas');
+      bindTextInput(inputUniversitas, 'universitas');
+      bindTextInput(inputJudul1, 'judul1');
+      bindTextInput(inputJudul2, 'judul2');
+      bindTextInput(inputTahun, 'tahun');
+      bindTextInput(inputTanggal, 'tanggal');
+      bindTextInput(inputLokasi, 'lokasi');
+
+      sliderOpacity.addEventListener('input', () => {
+        const val = parseInt(sliderOpacity.value, 10);
+        state.buildingOpacity = val / 100;
+        opacityValue.textContent = val + '%';
+        renderBanner();
+      });
+
+      function handleImageUpload(fileInput, stateKey, thumbEl, clearBtn, defaultLabel) {
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              state[stateKey] = img;
+              thumbEl.innerHTML = `<img src="${ev.target.result}" alt="Preview" class="w-full h-full object-contain p-0.5" />`;
+              clearBtn.classList.remove('hidden');
+              renderBanner();
+              showToast('Gambar berhasil diterapkan!');
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+
+        clearBtn.addEventListener('click', () => {
+          state[stateKey] = null;
+          fileInput.value = '';
+          thumbEl.textContent = defaultLabel;
+          clearBtn.classList.add('hidden');
+          renderBanner();
+          showToast('Gambar dikembalikan ke default.');
+        });
+      }
+
+      handleImageUpload(fileLogo, 'logoImg', logoThumb, btnClearLogo, 'Default');
+      handleImageUpload(fileBuilding, 'buildingImg', buildingThumb, btnClearBuilding, 'Ilustrasi');
+
+      // Download PNG 3000x1000 px
+      btnDownload.addEventListener('click', () => {
+        try {
+          renderBanner();
+          const link = document.createElement('a');
+          link.download = 'banner-brin-study-visit-2026-3000x1000.png';
+          link.href = canvas.toDataURL('image/png', 1.0);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('Banner PNG (3000×1000 px) berhasil diunduh!');
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal mengunduh gambar. Coba lagi.');
+        }
+      });
+
+      // Cetak / Simpan PDF
+      btnPrint.addEventListener('click', () => {
+        window.print();
+      });
+
+      // Reset Default
+      btnReset.addEventListener('click', () => {
+        Object.assign(state, DEFAULTS, { logoImg: null, buildingImg: null });
+        inputFakultas.value = DEFAULTS.fakultas;
+        inputUniversitas.value = DEFAULTS.universitas;
+        inputJudul1.value = DEFAULTS.judul1;
+        inputJudul2.value = DEFAULTS.judul2;
+        inputTahun.value = DEFAULTS.tahun;
+        inputTanggal.value = DEFAULTS.tanggal;
+        inputLokasi.value = DEFAULTS.lokasi;
+        sliderOpacity.value = Math.round(DEFAULTS.buildingOpacity * 100);
+        opacityValue.textContent = Math.round(DEFAULTS.buildingOpacity * 100) + '%';
+
+        fileLogo.value = '';
+        fileBuilding.value = '';
+        logoThumb.textContent = 'Default';
+        buildingThumb.textContent = 'Ilustrasi';
+        btnClearLogo.classList.add('hidden');
+        btnClearBuilding.classList.add('hidden');
+
+        renderBanner();
+        showToast('Semua pengaturan dikembalikan ke default.');
+      });
+
+      // ==========================================
+      // 6. INISIALISASI SETELAH FONT SIAP
+      // ==========================================
+      renderBanner();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          renderBanner();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
